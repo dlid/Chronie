@@ -3,5 +3,5 @@
   "compilerOptions": {
     "noEmit": false
   },
-  "include": ["src/cron.ts", "src/test"]
+  "include": ["src/cron.ts", "src/scanner.ts", "src/test"]
 }

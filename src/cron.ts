@@ -136,7 +136,7 @@ export function formatRelative(from: Date, to: Date): string {
   return rtf.format(diffSeconds, "second");
 }
 
-function describe(expression: string, fieldCount: 5 | 6): string {
+export function describeCron(expression: string, fieldCount: 5 | 6): string {
   try {
     return cronstrue.toString(expression, {
       use24HourTimeFormat: true,
@@ -146,6 +146,29 @@ function describe(expression: string, fieldCount: 5 | 6): string {
   } catch {
     return fieldCount === 6 ? "Six-field (seconds-first) cron expression" : "Five-field cron expression";
   }
+}
+
+export interface ValidCron {
+  expression: string;
+  fieldCount: 5 | 6;
+  description: string;
+}
+
+/**
+ * Cheap validation without computing occurrences. Returns `undefined` when `text` is not a cron expression.
+ */
+export function validateCron(text: string, maxLength: number): ValidCron | undefined {
+  const expression = normalizeSelection(text);
+  if (!looksLikeCron(expression, maxLength)) {
+    return undefined;
+  }
+  const fieldCount = expression.split(" ").length as 5 | 6;
+  try {
+    CronExpressionParser.parse(expression, { tz: "UTC" });
+  } catch {
+    return undefined;
+  }
+  return { expression, fieldCount, description: describeCron(expression, fieldCount) };
 }
 
 /**
@@ -186,7 +209,7 @@ export function analyzeCron(text: string, options: CronAnalysisOptions): CronAna
   return {
     expression,
     fieldCount,
-    description: describe(expression, fieldCount),
+    description: describeCron(expression, fieldCount),
     fields,
     timeZone,
     occurrences,

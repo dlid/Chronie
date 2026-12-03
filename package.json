@@ -23,6 +23,51 @@
   ],
   "main": "./dist/extension.js",
   "contributes": {
+    "views": {
+      "explorer": [
+        {
+          "id": "selectedCrontabHelper.expressions",
+          "name": "Crontab Expressions",
+          "icon": "$(clock)",
+          "contextualTitle": "Crontab Expressions",
+          "visibility": "collapsed"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "selectedCrontabHelper.expressions",
+        "contents": "No crontab expressions found in the visible part of the open editors.\n\nQuoted expressions such as `\"0 */5 * * * *\"`, or lines containing only an expression, are detected automatically."
+      }
+    ],
+    "commands": [
+      {
+        "command": "selectedCrontabHelper.refresh",
+        "title": "Refresh",
+        "category": "Crontab Helper",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "selectedCrontabHelper.revealExpression",
+        "title": "Reveal Crontab Expression",
+        "category": "Crontab Helper"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "selectedCrontabHelper.refresh",
+          "when": "view == selectedCrontabHelper.expressions",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "selectedCrontabHelper.revealExpression",
+          "when": "false"
+        }
+      ]
+    },
     "configuration": {
       "title": "Selected Crontab Helper",
       "properties": {
@@ -43,6 +88,22 @@
           "default": 100,
           "minimum": 9,
           "description": "Selections longer than this are never treated as cron expressions."
+        },
+        "selectedCrontabHelper.scanScope": {
+          "type": "string",
+          "enum": ["viewport", "file"],
+          "enumDescriptions": [
+            "Only scan the lines currently visible in each editor.",
+            "Scan the whole document of each visible editor (capped at 5000 lines)."
+          ],
+          "default": "viewport",
+          "description": "Which part of open editors the Crontab Expressions view scans."
+        },
+        "selectedCrontabHelper.highlightDurationMs": {
+          "type": "integer",
+          "default": 1500,
+          "minimum": 100,
+          "description": "How long (ms) a line stays highlighted after selecting it in the Crontab Expressions view."
         }
       }
     }
@@ -52,7 +113,7 @@
     "compile": "npm run check-types && node esbuild.js",
     "watch": "npm-run-all -p watch:*",
     "watch:esbuild": "node esbuild.js --watch",
-    "watch:tsc": "tsc --noEmit --watch -p ./",
+    "watch:tsc": "tsc --noEmit --watch --preserveWatchOutput -p ./",
     "package": "npm run check-types && node esbuild.js --production",
     "check-types": "tsc --noEmit -p ./",
     "test": "tsc -p ./tsconfig.test.json && node --test out/test/"

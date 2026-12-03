@@ -1,10 +1,17 @@
-Sample expressions - select one and hover over it:
+Sample expressions. Hover a quoted one or an expression-only line directly,
+or select any text and hover the selection.
 
+Expression-only lines:
 0 0 0 * * *
 0 */5 * * * *
 0 30 9 * * MON-FRI
-"0 0 12 1 * *"
 */15 * * * *
 30 4 1,15 * 5
 
+Quoted, embedded in code:
+[TimerTrigger("0 0 12 1 * *")] public void Run(TimerInfo t)
+"schedule": "0 */10 * * * *",
+const nightly = '0 0 2 * * *';
+
+Not detected unless selected: runs at 0 0 0 * * * every day
 Not cron: hello world foo bar baz
