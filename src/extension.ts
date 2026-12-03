@@ -199,7 +199,8 @@ export function activate(context: vscode.ExtensionContext) {
     }),
     scanner.onDidChange(() => {
       const total = scanner.results.reduce((n, f) => n + f.matches.length, 0);
-      treeView.badge = total > 0 ? { value: total, tooltip: `${total} crontab expression(s) in view` } : undefined;
+      const files = scanner.results.length;
+      treeView.description = total === 0 ? undefined : files > 1 ? `${total} in ${files} files` : `${total}`;
       scheduleSync();
     })
   );
