@@ -200,7 +200,8 @@ export function activate(context: vscode.ExtensionContext) {
     scanner.onDidChange(() => {
       const total = scanner.results.reduce((n, f) => n + f.matches.length, 0);
       const files = scanner.results.length;
-      treeView.description = total === 0 ? undefined : files > 1 ? `${total} in ${files} files` : `${total}`;
+      treeView.title = total > 0 ? `Crontab Expressions (${total})` : "Crontab Expressions";
+      treeView.description = files > 1 ? `in ${files} files` : undefined;
       scheduleSync();
     })
   );
