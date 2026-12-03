@@ -10,3 +10,7 @@ tsconfig.test.json
 screenshot.png
 test.txt
 **/*.map
+*.af
+*.af~lock~
+images/**
+!images/ChronieIcon.png

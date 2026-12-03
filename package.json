@@ -1,10 +1,16 @@
 {
   "name": "chronie",
   "displayName": "Chronie",
+  "icon": "images/ChronieIcon.png",
   "description": "Understand, find, insert and edit crontab / NCRONTAB expressions: hover for a plain-English description and next run times.",
   "version": "0.0.1",
   "publisher": "david-lidstrom",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dlid/Chronie.git"
+  },
+  "homepage": "https://github.com/dlid/Chronie#readme",
   "engines": {
     "vscode": "^1.95.0"
   },
@@ -110,7 +116,10 @@
         },
         "chronie.scanScope": {
           "type": "string",
-          "enum": ["viewport", "file"],
+          "enum": [
+            "viewport",
+            "file"
+          ],
           "enumDescriptions": [
             "Only scan the lines currently visible in each editor.",
             "Scan the whole document of each visible editor (capped at 5000 lines)."
@@ -126,7 +135,10 @@
         },
         "chronie.defaultFormat": {
           "type": "string",
-          "enum": ["ncrontab", "crontab"],
+          "enum": [
+            "ncrontab",
+            "crontab"
+          ],
           "enumDescriptions": [
             "Six fields, seconds first (Azure Functions, NCrontab).",
             "Five fields (classic Unix crontab)."
@@ -136,7 +148,10 @@
         },
         "chronie.insertQuotes": {
           "type": "string",
-          "enum": ["auto", "never"],
+          "enum": [
+            "auto",
+            "never"
+          ],
           "enumDescriptions": [
             "Wrap the inserted expression in quotes unless the cursor is already inside a string literal.",
             "Insert the bare expression."
@@ -155,7 +170,8 @@
     "watch:tsc": "tsc --noEmit --watch --preserveWatchOutput -p ./",
     "package": "npm run check-types && node esbuild.js --production",
     "check-types": "tsc --noEmit -p ./",
-    "test": "tsc -p ./tsconfig.test.json && node --test out/test/"
+    "test": "tsc -p ./tsconfig.test.json && node --test out/test/",
+    "vsix": "vsce package --no-dependencies"
   },
   "dependencies": {
     "cron-parser": "^5.10.7",
@@ -164,6 +180,7 @@
   "devDependencies": {
     "@types/node": "^22.0.0",
     "@types/vscode": "^1.95.0",
+    "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.25.0",
     "npm-run-all": "^4.1.5",
     "typescript": "^5.7.0"
