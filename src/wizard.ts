@@ -72,6 +72,27 @@ function formatTime(t: TimeOfDay): string {
   return t.second ? `${hh}:${mm}:${String(t.second).padStart(2, "0")}` : `${hh}:${mm}`;
 }
 
+const EVERY_DAY: DaySpec = { kind: "every" };
+const MIDNIGHT: TimeOfDay = { hour: 0, minute: 0, second: 0 };
+
+/** Ready-made schedules offered as shortcuts on the "How often" step. */
+function commonPresets(sixField: boolean): Array<{ label: string; schedule: Schedule }> {
+  const presets: Array<{ label: string; schedule: Schedule }> = [];
+  if (sixField) {
+    presets.push({ label: "Every 30 seconds", schedule: { kind: "interval", unit: "second", step: 30, days: EVERY_DAY } });
+  }
+  presets.push(
+    { label: "Every minute", schedule: { kind: "interval", unit: "minute", step: 1, days: EVERY_DAY } },
+    { label: "Every 5 minutes", schedule: { kind: "interval", unit: "minute", step: 5, days: EVERY_DAY } },
+    { label: "Every 15 minutes", schedule: { kind: "interval", unit: "minute", step: 15, days: EVERY_DAY } },
+    { label: "Every hour", schedule: { kind: "interval", unit: "hour", step: 1, days: EVERY_DAY } },
+    { label: "At midnight every day", schedule: { kind: "daily", times: [MIDNIGHT], days: EVERY_DAY } },
+    { label: "Weekdays at 09:00", schedule: { kind: "daily", times: [{ hour: 9, minute: 0, second: 0 }], days: { kind: "weekdays" } } },
+    { label: "First day of every month at midnight", schedule: { kind: "monthly", daysOfMonth: [1], time: MIDNIGHT } }
+  );
+  return presets;
+}
+
 export async function runInsertWizard(deps: InsertWizardDeps): Promise<void> {
   const editor = vscode.window.activeTextEditor;
   const flow = new Flow();
@@ -155,11 +176,12 @@ export async function runInsertWizard(deps: InsertWizardDeps): Promise<void> {
   };
 
   // Step 2 -------------------------------------------------------------------------------------
+  type KindChoice = Kind | { preset: Schedule };
   const stepKind: Step = async () => {
     state.schedule = undefined;
     state.customExpression = undefined;
     state.kind = undefined;
-    const items: Item<Kind>[] = [
+    const items: Item<KindChoice>[] = [
       {
         value: "interval",
         label: "$(sync) At a regular interval",
@@ -175,14 +197,27 @@ export async function runInsertWizard(deps: InsertWizardDeps): Promise<void> {
       { value: "monthly", label: "$(history) Monthly", description: "on chosen days of the month" },
       { value: "yearly", label: "$(milestone) Yearly / specific months", description: "on a day in chosen months" },
       { value: "custom", label: "$(edit) Custom", description: "type the expression yourself, with live validation" },
+      { value: "custom", label: "Common schedules", kind: vscode.QuickPickItemKind.Separator },
     ];
+    for (const preset of commonPresets(is6())) {
+      items.push({
+        value: { preset: preset.schedule },
+        label: `$(zap) ${preset.label}`,
+        description: buildExpression(preset.schedule, state.format),
+      });
+    }
     const picked = await flow.pick({
       title: title("How often should it run?"),
-      placeholder: "Pick the kind of schedule",
+      placeholder: "Pick the kind of schedule, or a common one to go straight to review",
       items,
       activeItem: items.find((i) => i.value === state.kind),
       canGoBack: true,
     });
+    if (typeof picked.value !== "string") {
+      state.kind = picked.value.preset.kind;
+      state.schedule = picked.value.preset;
+      return stepReview;
+    }
     state.kind = picked.value;
     switch (picked.value) {
       case "interval":

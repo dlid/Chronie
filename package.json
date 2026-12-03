@@ -3,7 +3,7 @@
   "displayName": "Chronie",
   "icon": "images/ChronieIcon.png",
   "description": "Understand, find, insert and edit crontab / NCRONTAB expressions: hover for a plain-English description and next run times.",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "publisher": "david-lidstrom",
   "license": "MIT",
   "repository": {
