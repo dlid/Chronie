@@ -1,7 +1,8 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "noEmit": false
+    "noEmit": false,
+    "outDir": "dist/test"
   },
   "include": ["src/cron.ts", "src/scanner.ts", "src/builder.ts", "src/insert.ts", "src/test"]
 }

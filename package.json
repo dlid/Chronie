@@ -27,7 +27,7 @@
   "activationEvents": [
     "onStartupFinished"
   ],
-  "main": "./dist/extension.js",
+  "main": "./dist/build/extension.js",
   "contributes": {
     "views": {
       "explorer": [
@@ -170,8 +170,8 @@
     "watch:tsc": "tsc --noEmit --watch --preserveWatchOutput -p ./",
     "package": "npm run check-types && node esbuild.js --production",
     "check-types": "tsc --noEmit -p ./",
-    "test": "tsc -p ./tsconfig.test.json && node --test out/test/",
-    "vsix": "vsce package --no-dependencies"
+    "test": "tsc -p ./tsconfig.test.json && node --test dist/test/test/",
+    "vsix": "node -e \"require('fs').mkdirSync('dist/vsix',{recursive:true})\" && vsce package --no-dependencies --out dist/vsix/"
   },
   "dependencies": {
     "cron-parser": "^5.10.7",

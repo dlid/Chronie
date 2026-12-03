@@ -1,7 +1,8 @@
 .vscode/**
 .vscode-test/**
 src/**
-out/**
+dist/**
+!dist/build/**
 node_modules/**
 .gitignore
 esbuild.js
@@ -14,3 +15,4 @@ test.txt
 *.af~lock~
 images/**
 !images/ChronieIcon.png
+dist/build/**/*.map
