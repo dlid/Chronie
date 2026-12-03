@@ -53,9 +53,26 @@ export class CronTreeProvider implements vscode.TreeDataProvider<Node> {
     return [];
   }
 
+  getParent(element: Node): Node | undefined {
+    if (element.kind === "match" && this.scanner.results.length > 1) {
+      const file = this.scanner.results.find((f) => f.uri.toString() === element.uri.toString());
+      return file ? { kind: "file", uri: file.uri, matches: file.matches } : undefined;
+    }
+    return undefined;
+  }
+
+  /** Finds the node for the match on `line` in `uri`, if the scanner currently knows about one. */
+  findNode(uri: vscode.Uri, line: number): Node | undefined {
+    const key = uri.toString();
+    const file = this.scanner.results.find((f) => f.uri.toString() === key);
+    const match = file?.matches.find((m) => m.line === line);
+    return file && match ? { kind: "match", uri: file.uri, match } : undefined;
+  }
+
   getTreeItem(element: Node): vscode.TreeItem {
     if (element.kind === "file") {
       const item = new vscode.TreeItem(element.uri, vscode.TreeItemCollapsibleState.Expanded);
+      item.id = element.uri.toString();
       item.description = `${element.matches.length}`;
       item.contextValue = "file";
       return item;
@@ -87,6 +104,13 @@ export class CronTreeProvider implements vscode.TreeDataProvider<Node> {
       return undefined;
     }
     return { uri: node.uri.toString(), line: node.match.line, start: node.match.start, end: node.match.end };
+  }
+
+  sameNode(a: Node, b: Node): boolean {
+    if (a.kind !== b.kind || a.uri.toString() !== b.uri.toString()) {
+      return false;
+    }
+    return a.kind === "file" || (b.kind === "match" && a.match.line === b.match.line && a.match.start === b.match.start);
   }
 }
 

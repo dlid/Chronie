@@ -93,6 +93,52 @@ export function activate(context: vscode.ExtensionContext) {
     await highlighter.reveal(args, readHighlightDuration());
   };
 
+  // --- Mirror the editor cursor into the tree view -------------------------------------------
+
+  let syncingFromCursor = false;
+  let syncTimer: NodeJS.Timeout | undefined;
+
+  function isCursorOn(args: RevealArgs): boolean {
+    const editor = vscode.window.activeTextEditor;
+    return !!editor && editor.document.uri.toString() === args.uri && editor.selection.active.line === args.line;
+  }
+
+  function scheduleSync(): void {
+    if (syncTimer) {
+      clearTimeout(syncTimer);
+    }
+    syncTimer = setTimeout(() => {
+      syncTimer = undefined;
+      void syncTreeToCursor();
+    }, 100);
+  }
+
+  async function syncTreeToCursor(): Promise<void> {
+    // reveal() would force the view open if it is collapsed, so only mirror while it's visible.
+    if (!treeView.visible) {
+      return;
+    }
+    const editor = vscode.window.activeTextEditor;
+    if (!editor) {
+      return;
+    }
+    const node = treeProvider.findNode(editor.document.uri, editor.selection.active.line);
+    if (!node) {
+      return;
+    }
+    if (treeView.selection.some((n) => treeProvider.sameNode(n, node))) {
+      return;
+    }
+    syncingFromCursor = true;
+    try {
+      await treeView.reveal(node, { select: true, focus: false, expand: true });
+    } catch {
+      // Node may have disappeared between scan and reveal; nothing to do.
+    } finally {
+      syncingFromCursor = false;
+    }
+  }
+
   context.subscriptions.push(
     scanner,
     highlighter,
@@ -103,8 +149,21 @@ export function activate(context: vscode.ExtensionContext) {
     treeView.onDidChangeSelection((e) => {
       const node = e.selection[0];
       const args = node && treeProvider.nodeArgs(node);
-      if (args) {
+      // Ignore selection changes we caused ourselves while mirroring the cursor,
+      // and don't flash the line the cursor is already on.
+      if (args && !syncingFromCursor && !isCursorOn(args)) {
         void reveal(args);
+      }
+    }),
+    vscode.window.onDidChangeTextEditorSelection((e) => {
+      if (e.textEditor === vscode.window.activeTextEditor) {
+        scheduleSync();
+      }
+    }),
+    vscode.window.onDidChangeActiveTextEditor(() => scheduleSync()),
+    treeView.onDidChangeVisibility((e) => {
+      if (e.visible) {
+        scheduleSync();
       }
     }),
     vscode.workspace.onDidChangeConfiguration((e) => {
@@ -115,6 +174,7 @@ export function activate(context: vscode.ExtensionContext) {
     scanner.onDidChange(() => {
       const total = scanner.results.reduce((n, f) => n + f.matches.length, 0);
       treeView.badge = total > 0 ? { value: total, tooltip: `${total} crontab expression(s) in view` } : undefined;
+      scheduleSync();
     })
   );
 }
