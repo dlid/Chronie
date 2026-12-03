@@ -1,6 +1,7 @@
-# Selected Crontab Helper
+# Chronie
 
-Select a crontab / [NCRONTAB](https://github.com/atifaziz/NCrontab) expression in any file and hover over it to see:
+Understand, find, insert and edit crontab / [NCRONTAB](https://github.com/atifaziz/NCrontab) expressions in VS Code.
+Hover an expression (selected, quoted, or alone on its line) to see:
 
 - a plain-English description of the schedule
 - the field breakdown (`second minute hour day month weekday`)
@@ -33,17 +34,22 @@ A preview of the expression and its meaning is shown in the title as you go, and
 occurrences before you insert (quotes are added automatically unless the cursor is already inside a string),
 or copy the expression.
 
+**Edit Crontab Expression at Cursor (Chronie)** — with the cursor on (or a selection over) an expression, run the
+command, use the right-click menu, or the lightbulb (`Ctrl+.`). You get a single input box pre-filled with the
+expression; as you type it validates and shows the meaning and the next two run times. Enter replaces the
+expression in place (surrounding quotes are left untouched).
+
 ## Settings
 
 | Setting | Default | Description |
 | --- | --- | --- |
-| `selectedCrontabHelper.occurrences` | `5` | Number of upcoming occurrences to list. |
-| `selectedCrontabHelper.timeZone` | `""` (local) | IANA time zone used for occurrences, e.g. `UTC` or `Europe/Stockholm`. |
-| `selectedCrontabHelper.maxLength` | `100` | Selections longer than this are ignored. |
-| `selectedCrontabHelper.scanScope` | `viewport` | `viewport` scans only visible lines; `file` scans whole visible documents (max 5000 lines). |
-| `selectedCrontabHelper.highlightDurationMs` | `1500` | How long the line stays highlighted after picking it in the view. |
-| `selectedCrontabHelper.defaultFormat` | `ncrontab` | Format pre-selected by the insert wizard the first time (`ncrontab` or `crontab`). |
-| `selectedCrontabHelper.insertQuotes` | `auto` | `auto` adds quotes unless the cursor is inside a string; `never` inserts the bare expression. |
+| `chronie.occurrences` | `5` | Number of upcoming occurrences to list. |
+| `chronie.timeZone` | `""` (local) | IANA time zone used for occurrences, e.g. `UTC` or `Europe/Stockholm`. |
+| `chronie.maxLength` | `100` | Selections longer than this are ignored. |
+| `chronie.scanScope` | `viewport` | `viewport` scans only visible lines; `file` scans whole visible documents (max 5000 lines). |
+| `chronie.highlightDurationMs` | `1500` | How long the line stays highlighted after picking it in the view. |
+| `chronie.defaultFormat` | `ncrontab` | Format pre-selected by the insert wizard the first time (`ncrontab` or `crontab`). |
+| `chronie.insertQuotes` | `auto` | `auto` adds quotes unless the cursor is inside a string; `never` inserts the bare expression. |
 
 ## Development
 

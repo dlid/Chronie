@@ -15,163 +15,10 @@ import {
   TimeOfDay,
   WEEKDAY_LABELS,
 } from "./builder";
-import { analyzeCron, CronAnalysisOptions, describeCron, validateCron } from "./cron";
+import { analyzeCron, CronAnalysisOptions, describeCron } from "./cron";
 import { QuoteMode, wrapForInsert } from "./insert";
-
-// --- Minimal multi-step input runner ---------------------------------------------------------
-
-class FlowBack {}
-class FlowCancel {}
-const BACK = new FlowBack();
-const CANCEL = new FlowCancel();
-
-type Step = () => Promise<Step | undefined>;
-
-interface PickOptions<T extends vscode.QuickPickItem> {
-  title: string;
-  placeholder?: string;
-  items: T[];
-  activeItem?: T;
-  canGoBack: boolean;
-  matchOnDescription?: boolean;
-}
-
-interface MultiPickOptions<T extends vscode.QuickPickItem> extends PickOptions<T> {
-  selectedItems?: T[];
-}
-
-interface InputOptions {
-  title: string;
-  prompt: string;
-  value?: string;
-  placeholder?: string;
-  canGoBack: boolean;
-  validate: (value: string) => string | undefined;
-  /** Optional live description shown as the prompt while typing valid input. */
-  describe?: (value: string) => string | undefined;
-}
-
-class Flow {
-  private readonly stack: Step[] = [];
-
-  async run(start: Step): Promise<void> {
-    let step: Step | undefined = start;
-    while (step) {
-      if (this.stack[this.stack.length - 1] !== step) {
-        this.stack.push(step);
-      }
-      try {
-        step = await step();
-      } catch (err) {
-        if (err === BACK) {
-          this.stack.pop();
-          step = this.stack.pop();
-        } else if (err === CANCEL) {
-          step = undefined;
-        } else {
-          throw err;
-        }
-      }
-    }
-  }
-
-  pick<T extends vscode.QuickPickItem>(options: PickOptions<T>): Promise<T> {
-    return new Promise<T>((resolve, reject) => {
-      const qp = vscode.window.createQuickPick<T>();
-      qp.title = options.title;
-      qp.placeholder = options.placeholder;
-      qp.items = options.items;
-      qp.matchOnDescription = options.matchOnDescription ?? true;
-      qp.ignoreFocusOut = true;
-      if (options.activeItem) {
-        qp.activeItems = [options.activeItem];
-      }
-      qp.buttons = options.canGoBack ? [vscode.QuickInputButtons.Back] : [];
-      let settled = false;
-      const done = (fn: () => void) => {
-        if (!settled) {
-          settled = true;
-          fn();
-          qp.dispose();
-        }
-      };
-      qp.onDidTriggerButton((b) => b === vscode.QuickInputButtons.Back && done(() => reject(BACK)));
-      qp.onDidAccept(() => {
-        const item = qp.selectedItems[0] ?? qp.activeItems[0];
-        if (item && item.kind !== vscode.QuickPickItemKind.Separator) {
-          done(() => resolve(item));
-        }
-      });
-      qp.onDidHide(() => done(() => reject(CANCEL)));
-      qp.show();
-    });
-  }
-
-  pickMany<T extends vscode.QuickPickItem>(options: MultiPickOptions<T>): Promise<T[]> {
-    return new Promise<T[]>((resolve, reject) => {
-      const qp = vscode.window.createQuickPick<T>();
-      qp.title = options.title;
-      qp.placeholder = options.placeholder;
-      qp.items = options.items;
-      qp.canSelectMany = true;
-      qp.ignoreFocusOut = true;
-      qp.selectedItems = options.selectedItems ?? [];
-      qp.buttons = options.canGoBack ? [vscode.QuickInputButtons.Back] : [];
-      let settled = false;
-      const done = (fn: () => void) => {
-        if (!settled) {
-          settled = true;
-          fn();
-          qp.dispose();
-        }
-      };
-      qp.onDidTriggerButton((b) => b === vscode.QuickInputButtons.Back && done(() => reject(BACK)));
-      qp.onDidAccept(() => done(() => resolve([...qp.selectedItems])));
-      qp.onDidHide(() => done(() => reject(CANCEL)));
-      qp.show();
-    });
-  }
-
-  input(options: InputOptions): Promise<string> {
-    return new Promise<string>((resolve, reject) => {
-      const ib = vscode.window.createInputBox();
-      ib.title = options.title;
-      ib.prompt = options.prompt;
-      ib.value = options.value ?? "";
-      ib.placeholder = options.placeholder;
-      ib.ignoreFocusOut = true;
-      ib.buttons = options.canGoBack ? [vscode.QuickInputButtons.Back] : [];
-      let settled = false;
-      const done = (fn: () => void) => {
-        if (!settled) {
-          settled = true;
-          fn();
-          ib.dispose();
-        }
-      };
-      const refresh = (value: string) => {
-        const error = options.validate(value);
-        ib.validationMessage = error;
-        if (!error && options.describe) {
-          ib.prompt = options.describe(value) ?? options.prompt;
-        } else {
-          ib.prompt = options.prompt;
-        }
-        return error;
-      };
-      refresh(ib.value);
-      ib.onDidChangeValue(refresh);
-      ib.onDidTriggerButton((b) => b === vscode.QuickInputButtons.Back && done(() => reject(BACK)));
-      ib.onDidAccept(() => {
-        if (!refresh(ib.value)) {
-          done(() => resolve(ib.value));
-        }
-      });
-      ib.onDidHide(() => done(() => reject(CANCEL)));
-      ib.show();
-    });
-  }
-}
+import { Flow, Step } from "./flow";
+import { promptCronExpression } from "./cronInput";
 
 // --- Wizard ----------------------------------------------------------------------------------
 
@@ -606,27 +453,18 @@ export async function runInsertWizard(deps: InsertWizardDeps): Promise<void> {
 
   // Custom path --------------------------------------------------------------------------------
   const stepCustom: Step = async () => {
-    const opts = deps.readAnalysisOptions();
-    const validate = (v: string): string | undefined => {
-      const valid = validateCron(v, opts.maxLength);
-      if (!valid) {
-        return v.trim() ? "Not a valid cron expression." : "Type a cron expression.";
-      }
-      if (valid.fieldCount !== fieldCount()) {
-        return `Expected ${fieldCount()} fields for ${is6() ? "NCRONTAB" : "crontab"}, got ${valid.fieldCount}.`;
-      }
-      return undefined;
-    };
-    const value = await flow.input({
+    const value = await promptCronExpression({
       title: title("Custom expression"),
-      prompt: is6() ? "second minute hour day month weekday" : "minute hour day month weekday",
       value: state.customExpression ?? "",
-      placeholder: is6() ? "0 */5 * * * *" : "*/5 * * * *",
+      fieldCount: fieldCount(),
+      analysisOptions: deps.readAnalysisOptions(),
       canGoBack: true,
-      validate,
-      describe: (v) => validateCron(v, opts.maxLength)?.description,
+      flow,
     });
-    state.customExpression = validateCron(value, opts.maxLength)!.expression;
+    if (value === undefined) {
+      return undefined;
+    }
+    state.customExpression = value;
     return stepReview;
   };
 

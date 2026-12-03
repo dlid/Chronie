@@ -7,10 +7,11 @@ import { ScanOptions, ViewportScanner } from "./viewportScanner";
 import { runInsertWizard } from "./wizard";
 import { CronFormat } from "./builder";
 import { QuoteMode } from "./insert";
+import { EDIT_COMMAND, EditCronCodeActionProvider, runEditExpression, updateCursorContext } from "./editCommand";
 
-const CONFIG_SECTION = "selectedCrontabHelper";
-const REFRESH_COMMAND = "selectedCrontabHelper.refresh";
-const INSERT_COMMAND = "selectedCrontabHelper.insert";
+const CONFIG_SECTION = "chronie";
+const REFRESH_COMMAND = "chronie.refresh";
+const INSERT_COMMAND = "chronie.insert";
 
 function readAnalysisOptions(): CronAnalysisOptions {
   const cfg = vscode.workspace.getConfiguration(CONFIG_SECTION);
@@ -148,8 +149,12 @@ export function activate(context: vscode.ExtensionContext) {
     highlighter,
     treeView,
     vscode.languages.registerHoverProvider({ scheme: "*" }, new CronHoverProvider()),
+    vscode.languages.registerCodeActionsProvider({ scheme: "*" }, new EditCronCodeActionProvider(readAnalysisOptions), {
+      providedCodeActionKinds: EditCronCodeActionProvider.kinds,
+    }),
     vscode.commands.registerCommand(REVEAL_COMMAND, reveal),
     vscode.commands.registerCommand(REFRESH_COMMAND, () => scanner.refresh()),
+    vscode.commands.registerCommand(EDIT_COMMAND, () => runEditExpression(readAnalysisOptions, INSERT_COMMAND)),
     vscode.commands.registerCommand(INSERT_COMMAND, async () => {
       const cfg = vscode.workspace.getConfiguration(CONFIG_SECTION);
       try {
@@ -175,9 +180,13 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.window.onDidChangeTextEditorSelection((e) => {
       if (e.textEditor === vscode.window.activeTextEditor) {
         scheduleSync();
+        updateCursorContext(readAnalysisOptions);
       }
     }),
-    vscode.window.onDidChangeActiveTextEditor(() => scheduleSync()),
+    vscode.window.onDidChangeActiveTextEditor(() => {
+      scheduleSync();
+      updateCursorContext(readAnalysisOptions);
+    }),
     treeView.onDidChangeVisibility((e) => {
       if (e.visible) {
         scheduleSync();

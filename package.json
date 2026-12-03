@@ -1,7 +1,7 @@
 {
-  "name": "selected-crontab-helper",
-  "displayName": "Selected Crontab Helper",
-  "description": "Select a crontab / NCRONTAB expression and hover it to see what it means and when it runs next.",
+  "name": "chronie",
+  "displayName": "Chronie",
+  "description": "Understand, find, insert and edit crontab / NCRONTAB expressions: hover for a plain-English description and next run times.",
   "version": "0.0.1",
   "publisher": "david-lidstrom",
   "license": "MIT",
@@ -26,7 +26,7 @@
     "views": {
       "explorer": [
         {
-          "id": "selectedCrontabHelper.expressions",
+          "id": "chronie.expressions",
           "name": "Crontab Expressions",
           "icon": "$(clock)",
           "contextualTitle": "Crontab Expressions",
@@ -36,72 +36,79 @@
     },
     "viewsWelcome": [
       {
-        "view": "selectedCrontabHelper.expressions",
+        "view": "chronie.expressions",
         "contents": "No crontab expressions found in the visible part of the open editors.\n\nQuoted expressions such as `\"0 */5 * * * *\"`, or lines containing only an expression, are detected automatically."
       }
     ],
     "commands": [
       {
-        "command": "selectedCrontabHelper.insert",
-        "title": "Insert Crontab Expression…",
-        "category": "Crontab Helper",
+        "command": "chronie.insert",
+        "title": "Insert Crontab Expression… (Chronie)",
         "icon": "$(clock)"
       },
       {
-        "command": "selectedCrontabHelper.refresh",
-        "title": "Refresh",
-        "category": "Crontab Helper",
+        "command": "chronie.edit",
+        "title": "Edit Crontab Expression at Cursor (Chronie)",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "chronie.refresh",
+        "title": "Refresh Crontab Expressions (Chronie)",
         "icon": "$(refresh)"
       },
       {
-        "command": "selectedCrontabHelper.revealExpression",
-        "title": "Reveal Crontab Expression",
-        "category": "Crontab Helper"
+        "command": "chronie.revealExpression",
+        "title": "Reveal Crontab Expression (Chronie)"
       }
     ],
     "menus": {
       "editor/context": [
         {
-          "command": "selectedCrontabHelper.insert",
+          "command": "chronie.edit",
+          "when": "chronie.cursorOnExpression",
+          "group": "1_modification@98"
+        },
+        {
+          "command": "chronie.insert",
           "group": "1_modification@99"
         }
       ],
       "view/title": [
         {
-          "command": "selectedCrontabHelper.refresh",
-          "when": "view == selectedCrontabHelper.expressions",
+          "command": "chronie.refresh",
+          "when": "view == chronie.expressions",
           "group": "navigation"
         }
       ],
       "commandPalette": [
         {
-          "command": "selectedCrontabHelper.revealExpression",
+          "command": "chronie.revealExpression",
           "when": "false"
         }
       ]
     },
     "configuration": {
-      "title": "Selected Crontab Helper",
+      "title": "Chronie",
       "properties": {
-        "selectedCrontabHelper.occurrences": {
+        "chronie.occurrences": {
           "type": "integer",
           "default": 5,
           "minimum": 1,
           "maximum": 50,
           "description": "Number of upcoming occurrences to show in the hover."
         },
-        "selectedCrontabHelper.timeZone": {
+        "chronie.timeZone": {
           "type": "string",
           "default": "",
           "description": "IANA time zone (e.g. 'Europe/Stockholm' or 'UTC') used to compute and display occurrences. Leave empty to use the local time zone."
         },
-        "selectedCrontabHelper.maxLength": {
+        "chronie.maxLength": {
           "type": "integer",
           "default": 100,
           "minimum": 9,
           "description": "Selections longer than this are never treated as cron expressions."
         },
-        "selectedCrontabHelper.scanScope": {
+        "chronie.scanScope": {
           "type": "string",
           "enum": ["viewport", "file"],
           "enumDescriptions": [
@@ -111,13 +118,13 @@
           "default": "viewport",
           "description": "Which part of open editors the Crontab Expressions view scans."
         },
-        "selectedCrontabHelper.highlightDurationMs": {
+        "chronie.highlightDurationMs": {
           "type": "integer",
           "default": 1500,
           "minimum": 100,
           "description": "How long (ms) a line stays highlighted after selecting it in the Crontab Expressions view."
         },
-        "selectedCrontabHelper.defaultFormat": {
+        "chronie.defaultFormat": {
           "type": "string",
           "enum": ["ncrontab", "crontab"],
           "enumDescriptions": [
@@ -127,7 +134,7 @@
           "default": "ncrontab",
           "description": "Format pre-selected by the Insert Crontab Expression wizard the first time it runs. Afterwards the last used format is remembered."
         },
-        "selectedCrontabHelper.insertQuotes": {
+        "chronie.insertQuotes": {
           "type": "string",
           "enum": ["auto", "never"],
           "enumDescriptions": [

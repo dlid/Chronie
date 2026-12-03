@@ -4,8 +4,8 @@ import { buildHoverMarkdown } from "./hover";
 import { CronMatch } from "./scanner";
 import { FileMatches, ViewportScanner } from "./viewportScanner";
 
-export const VIEW_ID = "selectedCrontabHelper.expressions";
-export const REVEAL_COMMAND = "selectedCrontabHelper.revealExpression";
+export const VIEW_ID = "chronie.expressions";
+export const REVEAL_COMMAND = "chronie.revealExpression";
 
 export interface RevealArgs {
   uri: string;
