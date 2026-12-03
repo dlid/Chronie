@@ -4,9 +4,13 @@ import { buildHoverMarkdown } from "./hover";
 import { matchAt } from "./scanner";
 import { CronTreeProvider, FlashHighlighter, REVEAL_COMMAND, RevealArgs, VIEW_ID } from "./tree";
 import { ScanOptions, ViewportScanner } from "./viewportScanner";
+import { runInsertWizard } from "./wizard";
+import { CronFormat } from "./builder";
+import { QuoteMode } from "./insert";
 
 const CONFIG_SECTION = "selectedCrontabHelper";
 const REFRESH_COMMAND = "selectedCrontabHelper.refresh";
+const INSERT_COMMAND = "selectedCrontabHelper.insert";
 
 function readAnalysisOptions(): CronAnalysisOptions {
   const cfg = vscode.workspace.getConfiguration(CONFIG_SECTION);
@@ -146,6 +150,19 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.languages.registerHoverProvider({ scheme: "*" }, new CronHoverProvider()),
     vscode.commands.registerCommand(REVEAL_COMMAND, reveal),
     vscode.commands.registerCommand(REFRESH_COMMAND, () => scanner.refresh()),
+    vscode.commands.registerCommand(INSERT_COMMAND, async () => {
+      const cfg = vscode.workspace.getConfiguration(CONFIG_SECTION);
+      try {
+        await runInsertWizard({
+          readAnalysisOptions,
+          readQuoteMode: () => cfg.get<QuoteMode>("insertQuotes", "auto"),
+          defaultFormat: () => cfg.get<CronFormat>("defaultFormat", "ncrontab"),
+          memento: context.globalState,
+        });
+      } catch (err) {
+        void vscode.window.showErrorMessage(`Insert Crontab Expression failed: ${err instanceof Error ? err.message : err}`);
+      }
+    }),
     treeView.onDidChangeSelection((e) => {
       const node = e.selection[0];
       const args = node && treeProvider.nodeArgs(node);

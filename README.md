@@ -19,6 +19,20 @@ Supports both six-field (seconds first, as used by Azure Functions timer trigger
 visible part of your open editors (quoted strings and expression-only lines). Hover an item for the same
 details popover; click it (or navigate with the arrow keys) to scroll to the line and briefly highlight it.
 
+**Insert Crontab Expression…** — run it from the Command Palette or the editor context menu. A short
+wizard asks for the format (NCRONTAB 6-field or crontab 5-field; your last choice is remembered), then the
+kind of schedule:
+
+- *At a regular interval* — every N seconds/minutes/hours, optionally only between certain hours and on certain days
+- *At a specific time of day* — one or more times (sharing the same minute), every day / weekdays / weekends / chosen days
+- *Monthly* — chosen days of the month, optionally only in certain months
+- *Yearly / specific months*
+- *Custom* — type it yourself with live validation and description
+
+A preview of the expression and its meaning is shown in the title as you go, and the final step lists the next
+occurrences before you insert (quotes are added automatically unless the cursor is already inside a string),
+or copy the expression.
+
 ## Settings
 
 | Setting | Default | Description |
@@ -28,6 +42,8 @@ details popover; click it (or navigate with the arrow keys) to scroll to the lin
 | `selectedCrontabHelper.maxLength` | `100` | Selections longer than this are ignored. |
 | `selectedCrontabHelper.scanScope` | `viewport` | `viewport` scans only visible lines; `file` scans whole visible documents (max 5000 lines). |
 | `selectedCrontabHelper.highlightDurationMs` | `1500` | How long the line stays highlighted after picking it in the view. |
+| `selectedCrontabHelper.defaultFormat` | `ncrontab` | Format pre-selected by the insert wizard the first time (`ncrontab` or `crontab`). |
+| `selectedCrontabHelper.insertQuotes` | `auto` | `auto` adds quotes unless the cursor is inside a string; `never` inserts the bare expression. |
 
 ## Development
 

@@ -42,6 +42,12 @@
     ],
     "commands": [
       {
+        "command": "selectedCrontabHelper.insert",
+        "title": "Insert Crontab Expression…",
+        "category": "Crontab Helper",
+        "icon": "$(clock)"
+      },
+      {
         "command": "selectedCrontabHelper.refresh",
         "title": "Refresh",
         "category": "Crontab Helper",
@@ -54,6 +60,12 @@
       }
     ],
     "menus": {
+      "editor/context": [
+        {
+          "command": "selectedCrontabHelper.insert",
+          "group": "1_modification@99"
+        }
+      ],
       "view/title": [
         {
           "command": "selectedCrontabHelper.refresh",
@@ -104,6 +116,26 @@
           "default": 1500,
           "minimum": 100,
           "description": "How long (ms) a line stays highlighted after selecting it in the Crontab Expressions view."
+        },
+        "selectedCrontabHelper.defaultFormat": {
+          "type": "string",
+          "enum": ["ncrontab", "crontab"],
+          "enumDescriptions": [
+            "Six fields, seconds first (Azure Functions, NCrontab).",
+            "Five fields (classic Unix crontab)."
+          ],
+          "default": "ncrontab",
+          "description": "Format pre-selected by the Insert Crontab Expression wizard the first time it runs. Afterwards the last used format is remembered."
+        },
+        "selectedCrontabHelper.insertQuotes": {
+          "type": "string",
+          "enum": ["auto", "never"],
+          "enumDescriptions": [
+            "Wrap the inserted expression in quotes unless the cursor is already inside a string literal.",
+            "Insert the bare expression."
+          ],
+          "default": "auto",
+          "description": "Whether the Insert Crontab Expression wizard adds quotes around the expression."
         }
       }
     }
