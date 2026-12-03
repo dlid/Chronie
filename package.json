@@ -1,0 +1,71 @@
+{
+  "name": "selected-crontab-helper",
+  "displayName": "Selected Crontab Helper",
+  "description": "Select a crontab / NCRONTAB expression and hover it to see what it means and when it runs next.",
+  "version": "0.0.1",
+  "publisher": "david-lidstrom",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "cron",
+    "crontab",
+    "ncrontab",
+    "schedule",
+    "azure functions"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "configuration": {
+      "title": "Selected Crontab Helper",
+      "properties": {
+        "selectedCrontabHelper.occurrences": {
+          "type": "integer",
+          "default": 5,
+          "minimum": 1,
+          "maximum": 50,
+          "description": "Number of upcoming occurrences to show in the hover."
+        },
+        "selectedCrontabHelper.timeZone": {
+          "type": "string",
+          "default": "",
+          "description": "IANA time zone (e.g. 'Europe/Stockholm' or 'UTC') used to compute and display occurrences. Leave empty to use the local time zone."
+        },
+        "selectedCrontabHelper.maxLength": {
+          "type": "integer",
+          "default": 100,
+          "minimum": 9,
+          "description": "Selections longer than this are never treated as cron expressions."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run package",
+    "compile": "npm run check-types && node esbuild.js",
+    "watch": "npm-run-all -p watch:*",
+    "watch:esbuild": "node esbuild.js --watch",
+    "watch:tsc": "tsc --noEmit --watch -p ./",
+    "package": "npm run check-types && node esbuild.js --production",
+    "check-types": "tsc --noEmit -p ./",
+    "test": "tsc -p ./tsconfig.test.json && node --test out/test/"
+  },
+  "dependencies": {
+    "cron-parser": "^5.10.7",
+    "cronstrue": "^3.54.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.95.0",
+    "esbuild": "^0.25.0",
+    "npm-run-all": "^4.1.5",
+    "typescript": "^5.7.0"
+  }
+}
